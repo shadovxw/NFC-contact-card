@@ -90,7 +90,7 @@ const m=document.getElementById('msg');
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
 try{await navigator.clipboard.writeText(b.dataset.v);b.innerHTML=OK;b.classList.add('ok');m.textContent='> copied '+b.getAttribute('aria-label').slice(5)+'_';setTimeout(()=>{b.innerHTML=CI;b.classList.remove('ok')},1500)}catch(err){m.textContent='> copy blocked here_'}});
 if(ME.phone)m.textContent='> tap save_contact to add me_';
-const vcf=()=>['BEGIN:VCARD','VERSION:3.0','FN:'+ME.name,'N:Warrier;Vrishank;;;',ME.phone&&'TEL;TYPE=CELL:'+ME.phone,ME.email&&'EMAIL:'+ME.email,'URL:'+ME.url,ICE.phone&&'NOTE:Emergency contact: '+ICE.name+' ('+ICE.relation+') '+ICE.phone,'END:VCARD'].filter(Boolean).join('\r\n');
+const vcf=()=>['BEGIN:VCARD','VERSION:3.0','FN:'+ME.name,'N:Warrier;Vrishank;;;',ME.phone&&'TEL;TYPE=CELL:'+ME.phone,ME.email&&'EMAIL:'+ME.email,'URL:'+ME.url,'END:VCARD'].filter(Boolean).join('\r\n');
 document.getElementById('save').addEventListener('click',()=>{
 try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([vcf()],{type:'text/vcard'}));a.download='Vrishank-Warrier.vcf';document.body.appendChild(a);a.click();a.remove();m.textContent='> opening contacts…'}catch(e){}
 setTimeout(()=>{if(m.textContent.startsWith('> opening'))m.textContent='> save works once hosted on shadovxw.me_'},2500)});
