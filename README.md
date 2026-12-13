@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # NFC Contact & Emergency Card
 
 Tap-to-share card: someone taps an NFC card on their phone → it opens a contact + emergency page.
@@ -29,3 +30,6 @@ Tap-to-share card: someone taps an NFC card on their phone → it opens a contac
 ## Theme (from portfolio)
 - Background `#000`, text `#fff`, accent cyan `#06b6d4` / `#22d3ee`, logo dot purple `#c084fc`, online green `#22c55e`, emergency red `#f43f5e`
 - Fonts: Inter (900 for name), JetBrains Mono uppercase for `LABEL::VALUE` HUD text
+=======
+# NFC-contact-card
+>>>>>>> 5bb8f59c2e56de8949fef71a1e6663fa52627f99
