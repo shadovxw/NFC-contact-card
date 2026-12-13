@@ -22,9 +22,9 @@ Tap-to-share card: someone taps an NFC card on their phone → it opens a contac
 1. Fill in details at the top of the script in `index.html`:
    - `ME.phone`, `ME.whatsapp`, `ME.email`
    - `ICE.name`, `ICE.relation`, `ICE.phone`
-2. Host `index.html` + `qr.png` at `https://shadovxw.me/card` (or similar).
+2. Host `index.html` + `qr.png` at `https://card.shadovxw.me` (or similar).
 3. Make sure the QR code points to that same URL; test-scan on a few phones (light-on-dark QR can fail on weak cameras).
-4. Write the card: NFC Tools app → Write → Add a record → URL → `https://shadovxw.me/card` → Write → then **Lock** it.
+4. Write the card: NFC Tools app → Write → Add a record → URL → `https://card.shadovxw.me` → Write → then **Lock** it.
 5. Consider whether to show your personal number publicly or just WhatsApp/email.
 
 ## Theme (from portfolio)
