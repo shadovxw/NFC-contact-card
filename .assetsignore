@@ -5,3 +5,6 @@ wrangler.jsonc
 .git
 
 .vite
+.wrangler
+print
+.gitignore
