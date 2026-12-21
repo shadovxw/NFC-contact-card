@@ -1,106 +1,260 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vrishank — contact card</title>
-<meta name="claude:search" content="A personal contact card that opens when someone taps an NFC card with their phone. It shows a name, call and email buttons, an in-case-of-emergency contact, a save-contact button and a QR code. Black terminal HUD look with cyan accents and monospace labels, like a digital business card or emergency ID tag.">
+<meta name="claude:search" content="A personal contact card that opens when someone taps an NFC card with their phone. Name and portrait, call and email buttons, GitHub, LinkedIn and share, a collapsible in-case-of-emergency section, a save-contact button and a QR code. Matte black with violet accents and drifting dust, light mode, works offline. Like a digital business card or emergency ID tag.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>
+// theme picked by typing "light" / "dark" (saved); otherwise the phone's setting decides
+try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
 <style>
-:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#9ca3af;--dim:#4b5563;--cy:#06b6d4;--cyl:#22d3ee;--gr:#22c55e;--pu:#c084fc;--red:#f43f5e;--line:#1f2937;--soft:#0a0a0c}
+/* Same palette as the portfolio (vrishank.shadovxw.me): matte black, white, one violet accent; light mode uses its light theme */
+:root{color-scheme:dark;--bg:#050505;--ink:#fff;--key:#6b7280;--val:#9ca3af;--dim:#4b5563;--ac:#c084fc;--acl:#d8b4fe;--red:#f43f5e;--redbg:#f43f5e14;
+--rule:#ffffff0d;--card:#0c0c0e;--raise:#141417;--sh:0 18px 40px -18px #000c;--sh2:0 18px 44px -16px #000e;--dust:255,255,255;--dustac:192,132,252;--blend:normal;--blue:#60a5fa;--bluebg:#3b82f614;--bluebtn:#3b82f6}
+html[data-theme=light]{color-scheme:light;--bg:#fafaf9;--ink:#111113;--key:#6b7280;--val:#4b5563;--dim:#9ca3af;--ac:#2563eb;--acl:#1d4ed8;--red:#e11d48;--redbg:#e11d480f;
+--rule:#0000000f;--card:#fff;--raise:#f4f4f5;--sh:0 18px 40px -20px rgb(37 99 235/.18),0 2px 6px -2px rgb(0 0 0/.06);--sh2:0 18px 44px -16px rgb(37 99 235/.26),0 2px 8px -2px rgb(0 0 0/.08);--dust:17,17,19;--dustac:37,99,235;--blend:multiply;--blue:#2563eb;--bluebg:#2563eb0f;--bluebtn:#2563eb}
+@media (prefers-color-scheme:light){html:not([data-theme]){color-scheme:light;--bg:#fafaf9;--ink:#111113;--key:#6b7280;--val:#4b5563;--dim:#9ca3af;--ac:#2563eb;--acl:#1d4ed8;--red:#e11d48;--redbg:#e11d480f;
+--rule:#0000000f;--card:#fff;--raise:#f4f4f5;--sh:0 18px 40px -20px rgb(37 99 235/.18),0 2px 6px -2px rgb(0 0 0/.06);--sh2:0 18px 44px -16px rgb(37 99 235/.26),0 2px 8px -2px rgb(0 0 0/.08);--dust:17,17,19;--dustac:37,99,235;--blend:multiply;--blue:#2563eb;--bluebg:#2563eb0f;--bluebtn:#2563eb}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px 14px;-webkit-font-smoothing:antialiased;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px}
-::selection{background:var(--cy);color:#000}
-.m{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px 14px;-webkit-font-smoothing:antialiased;transition:background .3s}
+::selection{background:var(--ac);color:var(--bg)}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.m{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pl{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{width:100%;max-width:440px;background:#000c;border:1px solid var(--line);border-radius:20px;overflow:hidden;animation:up .5s ease-out;box-shadow:0 0 0 1px #06b6d410,0 30px 80px -30px #06b6d440}
-.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);color:var(--mut)}
-.bar i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:6px;animation:pl 1.6s infinite}
-.bar .g{color:var(--dim)}.on{color:var(--gr)}
-.hd{padding:28px 20px 22px;position:relative}
-.logo{font:900 22px Inter,sans-serif;letter-spacing:2.2px}.logo b{color:var(--pu)}
-h1{font:900 44px/1 Inter,sans-serif;margin:22px 0 8px;letter-spacing:-1px}
-h1 span{color:var(--cyl)}
-.hd p{margin:0;color:var(--mut)}
-.act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 20px}
-.act a{display:grid;justify-items:center;gap:8px;padding:16px 6px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s,color .2s}
-.act a:hover,.act a:focus-visible{border-color:var(--cy);color:var(--cyl);outline:none}
-.act svg{width:22px;height:22px;color:var(--cyl)}
+main{position:relative;z-index:1;width:100%;max-width:440px;background:var(--card);box-shadow:var(--sh);animation:up .5s ease-out;overflow:hidden}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);color:var(--val)}
+.bar i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--key);margin-right:8px;animation:pl 1.6s infinite}
+.g{color:var(--key)}.on{color:var(--ink);opacity:.8}
+/* header: name on the left, the painted portrait cut-out fading in on the right */
+.hd{position:relative;padding:28px 20px 22px;min-height:236px}
+.hd>*{position:relative;z-index:1}
+.hd img.pt{position:absolute;z-index:0;right:-34px;bottom:0;height:228px;width:auto;opacity:.92;mix-blend-mode:var(--blend);filter:grayscale(1) contrast(1.05);
+-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to top,transparent,#000 30%);-webkit-mask-composite:source-in;
+mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to top,transparent,#000 30%);mask-composite:intersect;pointer-events:none;user-select:none}
+.logo{font:900 24px/1 Inter,sans-serif;letter-spacing:-.05em}.logo b,h1 b{color:var(--ac)}
+h1{font:900 46px/.95 Inter,sans-serif;margin:22px 0 12px;letter-spacing:-.05em}
+.hd p{margin:0;color:var(--key);text-shadow:0 0 6px var(--card),0 0 12px var(--card)}
+.hd .mode{margin-top:14px;display:flex;gap:8px;color:var(--val)}
+.hd .mode b{font-weight:400;color:var(--ac);animation:pl 2.4s infinite}
+.act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px}
+.act a,.soc a,.soc button{display:grid;justify-items:center;align-content:center;gap:8px;padding:16px 6px;border-radius:6px;background:var(--raise);box-shadow:var(--sh);color:var(--ink);text-decoration:none;transition:box-shadow .2s,color .2s,transform .2s}
+.act a:hover,.act a:focus-visible,.soc a:hover,.soc a:focus-visible,.soc button:hover{color:var(--acl);box-shadow:var(--sh2);transform:translateY(-1px);outline:none}
+.act svg,.soc svg{width:22px;height:22px;color:var(--ac)}
+.soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 20px 0}
+.soc a,.soc button{padding:12px 6px;gap:6px;min-height:0;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.soc svg{width:18px;height:18px}
 .det{padding:16px 20px 4px}
-.det div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
-.det span{color:var(--dim)}.det b{font-weight:400;color:var(--ink);text-align:right;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;font-size:13px}
-.ice{margin:16px 20px 0;border-radius:14px;border:1px solid #f43f5e66;background:linear-gradient(180deg,#f43f5e14,#f43f5e05);padding:16px}
-.ice h2{margin:0 0 10px;color:var(--red);display:flex;align-items:center;gap:8px;font-weight:700}
-.ice h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);animation:pl 1.2s infinite}
-.ice p{margin:0;font-size:16px;font-weight:700}.ice small{color:var(--mut);font-weight:400}
-.det div{align-items:center}.det b{flex:1}
-.cp{min-height:36px;width:36px;flex:none;display:grid;place-items:center;padding:0;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--mut)}
-.cp svg{width:16px;height:16px}.cp.ok{color:var(--gr);border-color:var(--gr)}
-.ice .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ice .n{font-family:'JetBrains Mono',monospace;color:var(--mut);font-size:14px;font-weight:400;margin-top:2px}
-.ice a{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:48px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
-.ft{padding:16px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mut);cursor:pointer;transition:border-color .2s,color .2s}
-button:hover{border-color:var(--cy);color:var(--cyl)}
-button.p{background:var(--cy);color:#000;border-color:var(--cy);grid-column:1/-1;font-weight:700;font-size:12px}
-button.p:hover{background:var(--cyl);color:#000}
-button:focus-visible{outline:2px solid var(--cyl);outline-offset:2px}
-#qrw{grid-column:1/-1;display:none;justify-items:center;gap:8px;padding:12px;border-radius:12px;background:#000;border:1px solid var(--line)}#qrw img{width:100%;max-width:260px;height:auto;border-radius:8px}
+.det div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.det div:last-child{border-bottom:0}
+.det span{color:var(--key)}.det b{flex:1;font-weight:400;color:var(--ink);text-align:right;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;font-size:13px}
+.det b a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule);transition:color .2s,border-color .2s}
+.det b a:hover,.det b a:focus-visible{color:var(--acl);border-color:var(--ac);outline:none}
+.det b a i{font-style:normal;color:var(--ac);margin-left:6px}
+.cp{min-height:36px;width:36px;flex:none;display:grid;place-items:center;padding:0;border-radius:6px;background:var(--raise);color:var(--val)}
+.cp svg{width:16px;height:16px}.cp.ok{color:var(--ac)}
+/* emergency: a collapsible accordion (native <details>), red only for the label, dot and call button */
+.acc{--c:var(--red);--cbg:var(--redbg);--cbtn:var(--red);margin:16px 20px 0;background:var(--cbg)}
+.acc.blue{--c:var(--blue);--cbg:var(--bluebg);--cbtn:var(--bluebtn);margin-top:10px}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:16px;color:var(--c);font-weight:700;user-select:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);animation:pl 1.2s infinite}
+.acc.blue summary::before{animation-duration:2.4s}
+.acc summary svg{margin-left:auto;width:16px;height:16px;transition:transform .25s ease}
+.acc[open] summary svg{transform:rotate(180deg)}
+.acc summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.acc .b{padding:0 16px 16px}
+.acc[open] .b{animation:drop .25s ease-out}
+.acc .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acc .btns a{margin-top:14px}
+.acc.found>.b>p{font-size:14px;font-weight:400;color:var(--val);margin-bottom:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.acc p{margin:0;font-size:16px;font-weight:700}.acc small{color:var(--val);font-weight:400}
+.acc .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acc .n{font-family:'JetBrains Mono',monospace;color:var(--val);font-size:14px;font-weight:400;margin-top:2px}
+.ice dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.ice dt{color:var(--key)}.ice dd{margin:0;color:var(--ink);text-transform:none;letter-spacing:0;font-size:13px}
+.acc a{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:48px;border-radius:6px;background:var(--cbtn);color:#fff;text-decoration:none;font-weight:700;transition:filter .2s}
+.acc a:hover{filter:brightness(1.1)}
+.ft{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{min-height:48px;border-radius:6px;border:0;background:var(--raise);color:var(--val);cursor:pointer;box-shadow:var(--sh);transition:color .2s,background .2s,box-shadow .2s}
+button:hover{color:var(--acl);box-shadow:var(--sh2)}
+.cp{box-shadow:none}
+/* primary button = the portfolio's "View projects" button: ink fill, accent on hover */
+button.p{background:var(--ink);color:var(--bg);grid-column:1/-1;font-weight:700;font-size:12px;letter-spacing:.2em}
+button.p:hover{background:var(--ac);color:var(--bg)}
+button:focus-visible,.acc a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#qrw{grid-column:1/-1;display:none;justify-items:center;gap:8px;padding:12px;background:var(--raise)}#qrw img{width:100%;max-width:260px;height:auto}
 #qrw.on{display:grid}
 .note{color:var(--dim);text-align:center;margin:4px 0 0;grid-column:1/-1}
 </style>
+<canvas id="dust" aria-hidden="true"></canvas>
 <main>
-<div class="bar m"><span><i></i>CARD // V.1.0</span><span><span class="g">LOC::</span>MUMBAI, IN</span><span><span class="g">NET::</span><span class="on">TAP_OK</span></span></div>
+<div class="bar m"><span><i></i>CARD // V.2.0</span><span><span class="g">LOC::</span>MUMBAI, IN</span><span><span class="g">NET::</span><span class="on" id="net">TAP_OK</span></span></div>
 <div class="hd">
-<div class="logo">VW<b>.</b></div>
-<h1>Vrishank<br><span>Warrier</span></h1>
-<p class="m">// contact &amp; emergency</p>
+<img class="pt" src="portrait.webp" alt="" width="480" height="397">
+<div class="logo">vw<b>.</b></div>
+<h1>Vrishank<br>Warrier<b>.</b></h1>
+<p class="m" id="role"></p>
+<p class="mode m" id="mode"></p>
 </div>
 <div class="act m" id="act"></div>
+<div class="soc m" id="soc"></div>
 <div class="det m" id="det"></div>
-<div class="ice" id="ice"></div>
+<details class="acc ice" id="ice"></details>
+<details class="acc blue found" id="found"></details>
 <div class="ft">
 <button class="p m" id="save">Save_contact</button>
 <button class="m" id="copy">Copy</button>
 <button class="m" id="qr">Show_QR</button>
-<div id="qrw"><img src="qr.png" alt="QR code linking to this card"><small class="m" style="color:#4b5563">Scan to open</small></div>
+<div id="qrw"><img src="qr.png" alt="QR code linking to this card"><small class="m" style="color:var(--key)">Scan to open</small></div>
 <p class="note m" id="msg">&gt; awaiting details_</p>
 </div>
 </main>
 <script>
 {
-// Your details — empty fields show as "add …" until filled in
-const ME={name:'Vrishank Warrier',phone:'+91 9930713905',email:'vrishank.w02@gmail.com',url:'https://vrishank.shadovxw.me'};
-const ICE={name:'Ramesh Madhavan',relation:'Dad',phone:'+91 9820499273'};
-const I={call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
+// ===== Your details: edit here. Empty fields are hidden. =====
+const ME={
+  name:'Vrishank Warrier',
+  title:'Software Engineer',                 // shown under the name and saved in the contact
+  status:'OPEN_TO_WORK',                     // MODE:: line, e.g. OPEN_TO_WORK, DEEP_WORK, AWAY (empty hides it)
+  phone:'+91 9930713905',
+  email:'vrishank.w02@gmail.com',
+  url:'https://vrishank.shadovxw.me',
+  card:'https://card.shadovxw.me',           // what the share button shares
+  github:'https://github.com/shadovxw',
+  linkedin:'https://www.linkedin.com/in/vrishank-warrier-ab529628a/',
+};
+const ICE={name:'Ramesh Madhavan',relation:'Dad',phone:'+91 9820499273',
+  // medical notes, shown only inside the emergency section; leave empty to hide
+  blood:'',allergies:'',medication:'',notes:''};
+// "If found" line under the emergency section; empty hides it
+const FOUND='Please call or WhatsApp me so I can get it back. Thank you!';
+// =============================================================
+
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const tel=ME.phone.replace(/[^\d+]/g,'');
-const A=[['call','Call','tel:'+tel],['mail','Email','mailto:'+ME.email]];
-document.getElementById('act').innerHTML=A.map(([k,t,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>${t}</a>`).join('');
-const CI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const svg=(p,w=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+github:'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>'};
+const tel=p=>String(p).replace(/[^\d+]/g,'');
+const m=$('msg');
+
+// header lines
+$('role').textContent='// '+(ME.title||'contact & emergency');
+if(ME.status)$('mode').innerHTML=`<span class="g">MODE::</span><b>${esc(ME.status)}</b>`;else $('mode').remove();
+
+// call / email
+$('act').innerHTML=[['call','Call','tel:'+tel(ME.phone)],['mail','Email','mailto:'+ME.email]]
+  .map(([k,t,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener">${svg(I[k])}${t}</a>`).join('');
+
+// github / linkedin / share
+$('soc').innerHTML=[ME.github&&`<a href="${esc(ME.github)}" target="_blank" rel="noopener">${svg(I.github)}GitHub</a>`,
+  ME.linkedin&&`<a href="${esc(ME.linkedin)}" target="_blank" rel="noopener">${svg(I.linkedin)}LinkedIn</a>`,
+  `<button type="button" id="share">${svg(I.share)}Share</button>`].filter(Boolean).join('');
+$('share').addEventListener('click',async()=>{
+  const data={title:ME.name,text:ME.name+' · '+ME.title,url:ME.card};
+  try{if(navigator.share){await navigator.share(data);m.textContent='> shared_'}
+      else{await navigator.clipboard.writeText(ME.card);m.textContent='> card link copied_'}}
+  catch(e){if(e&&e.name!=='AbortError')m.textContent='> share blocked here_'}});
+
+// details (the website row opens the portfolio)
+const CI=svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',2),OK=svg('<path d="m5 12 5 5 9-10"/>',2.4);
 const cpb=(v,l)=>`<button class="cp" type="button" data-v="${esc(v)}" aria-label="Copy ${l}">${CI}</button>`;
-const D=[['PHONE::',ME.phone||'add your number',ME.phone,'phone'],['MAIL::',ME.email||'add your email',ME.email,'email'],['WEB::','vrishank.shadovxw.me',ME.url,'website']];
-document.getElementById('det').innerHTML=D.map(([a,b,v,l])=>`<div><span>${a}</span><b>${esc(b)}</b>${v?cpb(v,l):''}</div>`).join('');
-const it=ICE.phone.replace(/[^\d+]/g,'');
-document.getElementById('ice').innerHTML=`<h2 class="m">In case of emergency</h2><p>${esc(ICE.name||'Contact name')} <small>· ${esc(ICE.relation||'relation')}</small></p><div class="r"><p class="n">${esc(ICE.phone||'add their number')}</p>${ICE.phone?cpb(ICE.phone,'emergency number'):''}</div><a class="m" href="tel:${esc(it)}">Call emergency contact</a>`;
-const m=document.getElementById('msg');
+const host=ME.url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+const D=[['PHONE::',esc(ME.phone),ME.phone,'phone'],['MAIL::',esc(ME.email),ME.email,'email'],
+  ['WEB::',`<a href="${esc(ME.url)}" target="_blank" rel="noopener">${esc(host)}<i>&nearr;</i></a>`,ME.url,'website']];
+$('det').innerHTML=D.filter(r=>r[2]).map(([a,b,v,l])=>`<div><span>${a}</span><b>${b}</b>${cpb(v,l)}</div>`).join('');
+
+// emergency accordion (closed by default), with optional medical notes
+const MED=[['BLOOD::',ICE.blood],['ALLERGIES::',ICE.allergies],['MEDS::',ICE.medication],['NOTES::',ICE.notes]].filter(r=>r[1]);
+$('ice').innerHTML=`<summary class="m">In case of emergency${svg('<path d="m6 9 6 6 6-6"/>',2)}</summary><div class="b">`+
+  `<p>${esc(ICE.name)} <small>· ${esc(ICE.relation)}</small></p><div class="r"><p class="n">${esc(ICE.phone)}</p>${cpb(ICE.phone,'emergency number')}</div>`+
+  (MED.length?`<dl class="m">${MED.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'')+
+  `<a class="m" href="tel:${esc(tel(ICE.phone))}">Call emergency contact</a></div>`;
+
+// if found
+// found this card? accordion (closed by default): call or WhatsApp me
+if(FOUND&&ME.phone)$('found').innerHTML=`<summary class="m">Found this card?${svg('<path d="m6 9 6 6 6-6"/>',2)}</summary><div class="b">`+
+  `<p>${esc(FOUND)}</p><div class="r"><p class="n">${esc(ME.phone)}</p>${cpb(ME.phone,'phone')}</div>`+
+  `<div class="btns"><a class="m" href="tel:${esc(tel(ME.phone))}">Call</a><a class="m" href="https://wa.me/${esc(tel(ME.phone).replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
+else $('found').remove();
+
+// copy buttons
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
 try{await navigator.clipboard.writeText(b.dataset.v);b.innerHTML=OK;b.classList.add('ok');m.textContent='> copied '+b.getAttribute('aria-label').slice(5)+'_';setTimeout(()=>{b.innerHTML=CI;b.classList.remove('ok')},1500)}catch(err){m.textContent='> copy blocked here_'}});
-if(ME.phone)m.textContent='> tap save_contact to add me_';
-const vcf=()=>['BEGIN:VCARD','VERSION:3.0','FN:'+ME.name,'N:Warrier;Vrishank;;;',ME.phone&&'TEL;TYPE=CELL:'+ME.phone,ME.email&&'EMAIL:'+ME.email,'URL:'+ME.url,'END:VCARD'].filter(Boolean).join('\r\n');
-document.getElementById('save').addEventListener('click',()=>{
+m.textContent='> tap save_contact to add me_';
+
+// save contact: vCard with photo, title and profile links. The photo is read up front so the download
+// still happens inside the tap (some phones block downloads that start after an await).
+let photo='';
+fetch('avatar.jpg').then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(b)})).then(d=>{photo=d}).catch(()=>{});
+const fold=l=>l.length<=75?l:l.match(/.{1,74}/g).join('\r\n ');
+const vcf=()=>['BEGIN:VCARD','VERSION:3.0','FN:'+ME.name,'N:Warrier;Vrishank;;;',ME.title&&'TITLE:'+ME.title,
+  ME.phone&&'TEL;TYPE=CELL:'+ME.phone,ME.email&&'EMAIL:'+ME.email,'URL:'+ME.url,
+  ME.github&&'item1.URL:'+ME.github,ME.github&&'item1.X-ABLabel:GitHub',
+  ME.linkedin&&'item2.URL:'+ME.linkedin,ME.linkedin&&'item2.X-ABLabel:LinkedIn',
+  photo&&fold('PHOTO;ENCODING=b;TYPE=JPEG:'+photo),'END:VCARD'].filter(Boolean).join('\r\n');
+$('save').addEventListener('click',()=>{
 try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([vcf()],{type:'text/vcard'}));a.download='Vrishank-Warrier.vcf';document.body.appendChild(a);a.click();a.remove();m.textContent='> opening contacts…'}catch(e){}
-setTimeout(()=>{if(m.textContent.startsWith('> opening'))m.textContent='> save works once hosted on shadovxw.me_'},2500)});
-document.getElementById('copy').addEventListener('click',async()=>{
-const txt=[ME.name,ME.phone&&'Phone: '+ME.phone,ME.email&&'Email: '+ME.email,ICE.phone&&'Emergency: '+ICE.name+' ('+ICE.relation+') '+ICE.phone].filter(Boolean).join('\n');
+setTimeout(()=>{if(m.textContent.startsWith('> opening'))m.textContent='> saved_'},2500)});
+$('copy').addEventListener('click',async()=>{
+const txt=[ME.name,ME.title,ME.phone&&'Phone: '+ME.phone,ME.email&&'Email: '+ME.email,ME.url,ICE.phone&&'Emergency: '+ICE.name+' ('+ICE.relation+') '+ICE.phone].filter(Boolean).join('\n');
 try{await navigator.clipboard.writeText(txt);m.textContent='> copied_'}catch(e){m.textContent='> copy blocked here_'}});
-document.getElementById('qr').addEventListener('click',e=>{
-const w=document.getElementById('qrw');w.classList.toggle('on');e.target.textContent=w.classList.contains('on')?'Hide_QR':'Show_QR';});
+$('qr').addEventListener('click',e=>{const w=$('qrw');w.classList.toggle('on');e.currentTarget.textContent=w.classList.contains('on')?'Hide_QR':'Show_QR'});
+
+// offline: NET:: shows the real state
+const net=()=>{$('net').textContent=navigator.onLine?'TAP_OK':'OFFLINE'};addEventListener('online',net);addEventListener('offline',net);net();
 }
+
+// Type "light" or "dark" anywhere (not in a field) to switch themes, like the portfolio. Saved for next time.
+{
+let buf='';
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
+  const t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName)))return;
+  buf=(buf+e.key.toLowerCase()).slice(-5);
+  const want=buf.endsWith('light')?'light':buf.endsWith('dark')?'dark':null;if(!want)return;buf='';
+  document.documentElement.dataset.theme=want;try{localStorage.setItem('theme',want)}catch(err){}
+  dispatchEvent(new Event('themechange'));
+  const m=document.getElementById('msg');if(m)m.textContent='> theme: '+want+'_';
+});
+}
+
+// Drifting dust behind the card, like the portfolio hero: mostly ink-coloured specks, a few in the accent.
+// One small 2D canvas, about 1 speck per 9000px² (max 160); frozen for reduced motion, paused when hidden.
+{
+const cv=document.getElementById('dust'),ctx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,P=[],col,acc,raf;
+const readColours=()=>{const s=getComputedStyle(document.documentElement);col=s.getPropertyValue('--dust').trim();acc=s.getPropertyValue('--dustac').trim()};
+const seed=()=>{const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+const n=Math.min(160,Math.round(W*H/9000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.1,a:.12+Math.random()*.38,
+vx:(Math.random()-.5)*.12,vy:-.04-Math.random()*.12,ph:Math.random()*6.28,ac:Math.random()<.15}))};
+const draw=t=>{ctx.clearRect(0,0,W,H);for(const p of P){if(!still){p.x+=p.vx+Math.sin(t/4000+p.ph)*.05;p.y+=p.vy;
+if(p.y<-4){p.y=H+4;p.x=Math.random()*W}if(p.x<-4)p.x=W+4;if(p.x>W+4)p.x=-4}
+const tw=still?1:.75+.25*Math.sin(t/900+p.ph*3);ctx.fillStyle=`rgba(${p.ac?acc:col},${p.a*tw})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}};
+const loop=t=>{draw(t);raf=requestAnimationFrame(loop)};
+readColours();seed();
+if(still)draw(0);else raf=requestAnimationFrame(loop);
+addEventListener('resize',()=>{seed();if(still)draw(0)});
+const recolour=()=>{readColours();if(still)draw(0)};
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',recolour);addEventListener('themechange',recolour);
+document.addEventListener('visibilitychange',()=>{if(still)return;cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(loop)});
+}
+
+// Works offline after the first visit (sw.js caches the card and its files).
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body></html>

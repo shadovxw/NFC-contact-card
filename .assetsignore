@@ -3,3 +3,5 @@ reference
 wrangler.jsonc
 .assetsignore
 .git
+
+.vite

@@ -3,7 +3,10 @@
 Tap-to-share card: someone taps an NFC card on their phone → it opens a contact + emergency page.
 
 ## Files
-- `index.html` — the final card page (self-contained, styled like vrishank.shadovxw.me)
+- `index.html` — the card page (self-contained, styled like vrishank.shadovxw.me). Edit your details in the `ME` / `ICE` / `FOUND` block at the top of the script.
+- `sw.js` — service worker: the card works offline after the first visit. Bump `VERSION` when files are renamed or removed.
+- `avatar.jpg` — 256px photo embedded in the saved contact (vCard)
+- `portrait.webp` — the painted portrait cut-out in the header (made from the portfolio's hero cut-out)
 - `qr.png` — branded QR code (shown via "Show_QR" on the page); keep it next to index.html
 - `reference/rc522-listing.jpg` — the RC522 kit that started the idea
 
@@ -26,6 +29,20 @@ Tap-to-share card: someone taps an NFC card on their phone → it opens a contac
 4. Write the card: NFC Tools app → Write → Add a record → URL → `https://shadovxw.me/card` → Write → then **Lock** it.
 5. Consider whether to show your personal number publicly or just WhatsApp/email.
 
+## Features
+- Call / Email, GitHub / LinkedIn, Share (native share sheet; copies the link where unsupported)
+- Website row opens the portfolio; copy buttons on every detail
+- Save_contact downloads a vCard with photo, title, GitHub and LinkedIn
+- Emergency contact in a collapsible section (closed by default); optional medical notes (`ICE.blood`, `allergies`, `medication`, `notes`) show inside it only when filled in
+- "If found" line, `MODE::` status line (`ME.status`)
+- Light mode follows the phone; typing `light` / `dark` switches and remembers it (like the portfolio)
+- Drifting dust background (frozen with reduced motion); works offline
+
 ## Theme (from portfolio)
-- Background `#000`, text `#fff`, accent cyan `#06b6d4` / `#22d3ee`, logo dot purple `#c084fc`, online green `#22c55e`, emergency red `#f43f5e`
-- Fonts: Inter (900 for name), JetBrains Mono uppercase for `LABEL::VALUE` HUD text
+- Dark: page `#050505`, card `#0c0c0e`, text `#fff`, single accent violet `#c084fc`, emergency red `#f43f5e`
+- Light: page `#fafaf9`, card `#fff`, text `#111113`, accent blue `#2563eb`, emergency red `#e11d48`
+- No borders: soft shadows, square card, 6px buttons
+- Fonts: Inter (900 for the name), JetBrains Mono 10px uppercase for `LABEL::VALUE` text
+
+## Local preview
+Any static server works, e.g. `npx vite .` (the `.vite` cache it creates is git- and deploy-ignored).
