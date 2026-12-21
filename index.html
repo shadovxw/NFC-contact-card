@@ -69,7 +69,7 @@ h1{font:900 46px/.95 Inter,sans-serif;margin:22px 0 12px;letter-spacing:-.05em}
 .acc.blue summary::before{animation-duration:2.4s}
 .acc summary svg{margin-left:auto;width:16px;height:16px;transition:transform .25s ease}
 .acc[open] summary svg{transform:rotate(180deg)}
-.acc summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.acc summary:focus-visible{outline:1px solid var(--c);outline-offset:-1px}
 .acc .b{padding:0 16px 16px}
 .acc[open] .b{animation:drop .25s ease-out}
 .acc .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -81,8 +81,9 @@ h1{font:900 46px/.95 Inter,sans-serif;margin:22px 0 12px;letter-spacing:-.05em}
 .acc .n{font-family:'JetBrains Mono',monospace;color:var(--val);font-size:14px;font-weight:400;margin-top:2px}
 .ice dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
 .ice dt{color:var(--key)}.ice dd{margin:0;color:var(--ink);text-transform:none;letter-spacing:0;font-size:13px}
-.acc a{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:48px;border-radius:6px;background:var(--cbtn);color:#fff;text-decoration:none;font-weight:700;transition:filter .2s}
-.acc a:hover{filter:brightness(1.1)}
+/* outline buttons: transparent, border and text in the section's colour; fill faintly on hover */
+.acc a{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:48px;border-radius:6px;background:transparent;border:1px solid var(--c);color:var(--c);text-decoration:none;font-weight:700;transition:background .2s}
+.acc a:hover,.acc a:active{background:var(--cbg)}
 .ft{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 button{min-height:48px;border-radius:6px;border:0;background:var(--raise);color:var(--val);cursor:pointer;box-shadow:var(--sh);transition:color .2s,background .2s,box-shadow .2s}
 button:hover{color:var(--acl);box-shadow:var(--sh2)}
@@ -90,7 +91,8 @@ button:hover{color:var(--acl);box-shadow:var(--sh2)}
 /* primary button = the portfolio's "View projects" button: ink fill, accent on hover */
 button.p{background:var(--ink);color:var(--bg);grid-column:1/-1;font-weight:700;font-size:12px;letter-spacing:.2em}
 button.p:hover{background:var(--ac);color:var(--bg)}
-button:focus-visible,.acc a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.acc a:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #qrw{grid-column:1/-1;display:none;justify-items:center;gap:8px;padding:12px;background:var(--raise)}#qrw img{width:100%;max-width:260px;height:auto}
 #qrw.on{display:grid}
 .note{color:var(--dim);text-align:center;margin:4px 0 0;grid-column:1/-1}
